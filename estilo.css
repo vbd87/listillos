@@ -215,3 +215,7 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 @media(max-width:760px) and (orientation:portrait){.tarj .top:has(.otc){flex-wrap:wrap;row-gap:6px}.tarj .top .otc{order:3;flex:1 0 100%;justify-content:center;min-height:40px}}
 @media(max-height:540px){.tarj .top .otc{font-size:14px;min-height:34px;padding:4px 12px 4px 8px}}
 @media(max-width:760px) and (orientation:portrait){.tarj .top:has(.otc)>span{flex:1 1 0;min-width:0}}
+.al{transform-origin:72px 176px;animation:aleteo .34s ease-in-out infinite alternate}@keyframes aleteo{from{transform:rotate(34deg) scaleY(1.05)}to{transform:rotate(-38deg) scaleY(.9)}}.vuela .al{animation-delay:var(--r,0ms)}.calma .al{animation:none}
+#bu{pointer-events:none}.premio{touch-action:manipulation}.plf{position:relative;display:grid}.plf .plato{--t:clamp(150px,27dvh,260px)}.bfin{position:absolute;left:96%;bottom:-4%;width:54%;background:none;padding:0;min-height:0;box-shadow:none}.bfin svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 80%}
+@media(max-height:540px){.plf .plato{--t:84px}}
+@media(min-width:760px) and (min-height:541px){.bfin{width:76%;left:98%}}

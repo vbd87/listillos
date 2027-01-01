@@ -32,7 +32,7 @@ function dice(t,x,y,ab=false,ms=2600){clearTimeout(bt);boc?.remove();const d=boc
  const w=d.offsetWidth,h=d.offsetHeight,X=Math.max(8,S.view==='play'&&$('#tab')&&!$('.asoma')?$('#tab').getBoundingClientRect().left:0,Math.min(innerWidth-w-8,x-w/2));d.style.left=X+'px';d.style.top=Math.max(8,ab?y:y-h)+'px';d.style.setProperty('--p',Math.max(18,Math.min(w-18,x-X))+'px');
  if(!S.calma)d.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none'}],{duration:260,easing:'ease-out'});bt=setTimeout(()=>{d.remove();if(boc===d)boc=null},ms)}
 let vis=null;
-function calla(){clearTimeout(bt);boc?.remove();boc=null;vis?.remove();vis=null}
+function calla(){clearTimeout(bt);boc?.remove();boc=null;const v=vis;vis=null;v?.fuera?.();v?.remove()}
 /* el del centro del tablero */
 const bc=()=>$('#tab .bc');let cara='',tc=0;
 function pon(m,ms=0){const e=bc();if(!e)return;clearTimeout(tc);cara=m;e.innerHTML=buho(m);if(ms)tc=setTimeout(()=>pon(''),ms)}
@@ -46,9 +46,9 @@ function pica(el){SON.buho();mueve(el,uno(['bota','ladea','aplasta']));if(!vale(
 /* se duerme si nadie toca nada */
 let ult=Date.now();
 const enT=()=>S.view==='play'&&G()&&['tira','mueve'].includes(G().phase)&&!dlg.open&&!anim&&!ag&&!document.hidden;
-function ronda(){if(!vale()||!enT()||!bc()){return}if(cara!=='dormido'&&Date.now()-ult>45000){calla();pon('dormido');if(!S.calma)bc().insertAdjacentHTML('beforeend','<g class="zz" fill="#fff" stroke="#08261e" stroke-width="3" paint-order="stroke" font-family="Bowlby One"><text x="215" y="70" font-size="44">z</text><text x="245" y="40" font-size="58">z</text></g>')}}
+function ronda(){if(!vale()||!enT()||!bc()){return}/* nadie tira: se da una vuelta, una vez por turno */if(!S.calma&&!paseado&&!vis&&G().phase==='tira'&&cara!=='dormido'&&Date.now()-ult>14000&&Date.now()-ult<40000){paseado=1;vuela();return}if(cara!=='dormido'&&Date.now()-ult>45000){calla();pon('dormido');if(!S.calma)bc().insertAdjacentHTML('beforeend','<g class="zz" fill="#fff" stroke="#08261e" stroke-width="3" paint-order="stroke" font-family="Bowlby One"><text x="215" y="70" font-size="44">z</text><text x="245" y="40" font-size="58">z</text></g>')}}
 setInterval(ronda,3000);
-document.addEventListener('pointerdown',()=>{ult=Date.now();/* en cuanto alguien toca, se aparta */if(vis)calla();if(cara!=='dormido')return;if(!bc())return cara='';pon('susto',1300);mueve(bc(),'bota');if(vale()&&enT()&&pr(.6)){const[x,y]=sitio();dice(frase('despierta'),x,y-4,false,2000)}},true);
+document.addEventListener('pointerdown',()=>{ult=Date.now();/* en cuanto alguien toca, se aparta */if(vis)vis.prisa?vis.prisa():calla();if(cara!=='dormido')return;if(!bc())return cara='';pon('susto',1300);mueve(bc(),'bota');if(vale()&&enT()&&pr(.6)){const[x,y]=sitio();dice(frase('despierta'),x,y-4,false,2000)}},true);
 /* el que no quiere pista en el reloj: el dibujo de la categoría se convierte en búho asustado */
 function nervios(){if(!vale())return;const i=$('.tarj .top>.ic');if(!i||i.classList.contains('nerv'))return;const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','0 -10 300 330');o.setAttribute('class','ic nerv');o.innerHTML=buho('susto');i.replaceWith(o)}
 /* visitas por sorpresa al empezar una tirada */
@@ -58,11 +58,27 @@ function asoma(k=que(),lado=uno(['izq','abajo'])){calla();const r=$('#tab').getB
  const s=d.firstElementChild,f=iz?'translateX(-110%) rotate(0)':'translateY(110%)',v=iz?'translateX(-22%) rotate(20deg)':'translateY(14%)';
  s.animate([{transform:f},{transform:v,offset:.12},{transform:v+' rotate(-5deg)',offset:.3},{transform:v+' rotate(4deg)',offset:.55},{transform:v,offset:.88},{transform:f}],{duration:3300,easing:'ease-in-out',fill:'both'}).finished.then(()=>{d.remove();if(vis===d)vis=null},()=>{});
  setTimeout(()=>{if(vis===d){const q=d.getBoundingClientRect();dice(frase(k),q.left+q.width*.5,q.top+(iz?4:14),false,2300)}},420)}
-function vuela(m='ok',n=1){calla();const t=$('#tab'),r=t?t.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},w=Math.min(120,Math.max(76,r.width*.18)),y=r.height*(.06+Math.random()*.16),ca=vis=document.createElement('div'),d=document.createElement('div'),iz=pr(.5);/* vuela solo por encima del tablero, sin pisar el panel */ca.className='visita';ca.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:${t?15:40}`;d.className='vuela';d.style.cssText=`position:absolute;left:0;top:${y}px;width:${w}px;height:${w*1.1}px`;
- d.innerHTML=`<div ${iz?'':'style="transform:scaleX(-1)"'}><svg viewBox="-40 -50 380 380"><g class="a1">${buho(m)}</g><g class="a2">${buho(m==='fiesta'?'guino':'')}</g>${trozo(L.azar(6),270,290,2.1)}</svg></div>`;ca.append(d);document.body.append(ca);SON.buho();SON.cae();
- const a=-w-10,b=r.width+10,p=Array.from({length:9},(_,i)=>({transform:`translate(${(iz?a+(b-a)*i/8:b-(b-a)*i/8).toFixed()}px,${i%2?-16:12}px) rotate(${(iz?1:-1)*(i%2?-6:7)}deg)`}));d.animate(p,{duration:3000,iterations:n,easing:'linear'}).finished.then(()=>{ca.remove();if(vis===ca)vis=null},()=>{})}
-let tt=0;
-function turno(){clearTimeout(tt);const g=G();if(!vale()||S.calma||!g)return;if(g.phase==='fin'){tt=setTimeout(()=>S.view==='play'&&G()?.phase==='fin'&&!dlg.open&&vuela('fiesta'),2400);return}
- S.bt=(S.bt||0)+1;if(S.bt<5||!pr(.25))return;tt=setTimeout(()=>{if(!enT()||G().phase!=='tira'||Date.now()-ult<500)return;S.bt=0;pr(.25)?vuela():asoma()},900)}
+/* vuelos sobre el tablero, sin pisar el panel: el del centro sale a dar una vuelta, cruza con un rizo o pasa de cerca. Al tocar, acelera y se va */
+function vuela(m='ok',tipo=uno(['paseo','rizo','cerca'])){calla();const t=$('#tab'),r=t?t.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};if(!bc()&&tipo==='paseo')tipo='rizo';
+ const W=r.width,H=r.height,w=Math.min(240,Math.max(130,W*.34)),ca=vis=document.createElement('div'),d=document.createElement('div'),k=pr(.5)?1:-1,c0=bc();ca.className='visita';ca.style.cssText=`left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;z-index:${t?15:40}`;d.className='vuela';d.style.cssText=`position:absolute;left:${-w/2}px;top:${-w/2}px;width:${w}px;height:${w}px`;
+ d.innerHTML=`<svg viewBox="-110 -60 520 460">${buho(m==='ok'?uno(['','','guino','gafas']):m,1)}${tipo==='paseo'?'':trozo(L.azar(6),150,352,1.5)}</svg>`;ca.append(d);document.body.append(ca);SON.buho();SON.cae();
+ let p,ms;const P=(x,y,g=0,s=1)=>({transform:`translate(${x.toFixed()}px,${y.toFixed()}px) rotate(${g.toFixed()}deg) scale(${s.toFixed(2)})`}),X=x=>k>0?x*W:W-x*W,a=w/W*.7;
+ if(tipo==='paseo'){const b=c0.getBoundingClientRect(),x=b.left+b.width/2-r.left,y=b.top+b.height/2-r.top,s=Math.max(.35,b.width/w*1.15),ra=Math.min(W,H)*.31;c0.style.opacity=0;ms=4200;
+  p=[P(x,y,0,s),...Array.from({length:17},(_,i)=>{const g=(i/16*360-90)/57.3;return P(x+k*Math.cos(g)*ra*Math.min(1,i/3+.35)*(i>14?.7:1),y+Math.sin(g)*ra*(i>14?.7:1),k*14*Math.cos(g+1.57)*-1,Math.min(1,s+i*.15))}),P(x,y,0,s)];ca.fuera=()=>{c0.style.opacity=''}}
+ else if(tipo==='rizo'){ms=3600;const y=H*.3,R=Math.min(W,H)*.15;p=[P(X(-a),y+20,-6*k),P(X(.25),y,-8*k),P(X(.45),y,-4*k)];for(let i=1;i<9;i++){const g=i/8*6.283;p.push(P(X(.45)+k*Math.sin(g)*R,y-R+Math.cos(g)*R,-k*i*45))}p.push(P(X(.75),y-8,-360*k-4*k),P(X(1+a),y-30,-360*k-8*k))}
+ else{ms=3000;p=[P(X(-a*.3),H*.16,10*k,.25),P(X(.3),H*.24,8*k,.45),P(X(.55),H*.4,4*k,1),P(X(.8),H*.46,-4*k,1.6),P(X(1.1+a*1.3),H*.4,-12*k,2)]}
+ const an=d.animate(p,{duration:ms,easing:'linear',fill:'both'});ca.prisa=()=>an.updatePlaybackRate(3);an.finished.then(()=>{ca.fuera?.();ca.remove();if(vis===ca)vis=null;if(tipo==='paseo'&&c0.isConnected)mueve(c0,'aplasta')},()=>{});return tipo}
+/* una bandada cruza la pantalla, cada uno con su quesito */
+function bandada(n=6,z=40){if(S.calma)return;const ca=document.createElement('div'),W=innerWidth,H=innerHeight,w=Math.min(150,Math.max(84,W*.13)),k=pr(.5)?1:-1;ca.className='visita bandada';ca.style.cssText=`inset:0;z-index:${z}`;document.body.append(ca);SON.buho();
+ const t=Array.from({length:n},(_,i)=>{const d=document.createElement('div'),f=Math.ceil(i/2),l=i%2?-1:1,y=H*.3+f*l*Math.min(w*.75,H*.12),x0=-w-f*w*.8,x1=W+w*.2+(3-f)*w*.8;d.className='vuela';d.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${w}px`;d.innerHTML=`<svg viewBox="-110 -60 520 460" style="--r:${i*-70}ms">${buho(i?'':'fiesta',1)}${trozo(i%6,150,352,1.5)}</svg>`;ca.append(d);
+  return d.animate(Array.from({length:7},(_,j)=>{const x=x0+(x1-x0)*j/6;return{transform:`translate(${(k>0?x:W-w-x).toFixed()}px,${(y-j*H*.025+(j%2?-10:10)).toFixed()}px) rotate(${-k*(j%2?4:10)}deg)`}}),{duration:3300,easing:'linear',fill:'both'}).finished});Promise.allSettled(t).then(()=>ca.remove())}
+/* victoria: baja volando y se queda junto al plato */
+function victoria(){if(S.calma)return;const e=$('.bfin svg'),g=$('.bfin g');if(!e)return;g.innerHTML=buho('fiesta',1);const k=pr(.5)?1:-1,H=innerHeight,W=innerWidth;
+ e.animate([{transform:`translate(${k*W*.7}px,${-H*.35}px) scale(2.2) rotate(${-k*14}deg)`},{transform:`translate(${-W*.3}px,${-H*.02}px) scale(2.4) rotate(${-k*8}deg)`,offset:.4},{transform:`translate(${-W*.1}px,${-H*.16}px) scale(1.5) rotate(10deg)`,offset:.7},{transform:'none'}],{duration:2300,delay:250,easing:'ease-in-out',fill:'backwards'}).finished.then(()=>{if(!e.isConnected)return;g.innerHTML=buho('fiesta');SON.sube(3);mueve(e,'bota')},()=>{});
+ setTimeout(()=>{if(S.view==='play'&&G()?.phase==='fin')bandada(6)},2700);const s=()=>{if(!e.isConnected)return;mueve(e,uno(['bota','ladea','vuelta']));setTimeout(s,3500+Math.random()*3000)};setTimeout(s,6500)}
+let tt=0,paseado=0;
+function turno(){clearTimeout(tt);const g=G();if(!g)return;if(g.phase==='fin'){if(!S.calma)victoria();return}if(!vale()||S.calma)return;paseado=0;
+ /* uno cada tres a cinco preguntas; si no pudo salir, lo intenta en la siguiente. Dos de cada tres, volando */
+ S.bt=(S.bt||0)+1;if(S.bt<(S.bn||2))return;tt=setTimeout(()=>{if(!enT()||G().phase!=='tira')return;S.bt=0;S.bn=3+L.azar(3);S.bv=((S.bv||0)+1)%3;S.bv?vuela():asoma()},350)}
 document.addEventListener('click',e=>{if(S.view!=='play'||G()?.phase!=='tira'||anim||!vale()||!e.target.closest?.('#tab')||e.target.closest('.lupa')||zmov>9||!bc())return;const r=bc().getBoundingClientRect();if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*.72)toca()});
-return{animo,calla,pica,toca,nervios,turno,asoma,vuela,pon,carga,duerme:()=>{ult=0;ronda()},FB}})();
+return{victoria,bandada,animo,calla,pica,toca,nervios,turno,asoma,vuela,pon,carga,duerme:()=>{ult=0;ronda()},FB}})();
