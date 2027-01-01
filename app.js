@@ -276,8 +276,13 @@ const entra=()=>{const d=$('.dorso');if(d)solaGira(d,$('.porel')?1500:1000);if(d
 /* ---------- preguntas ---------- */
 const BAN={};
 async function banco(c){if(c==='pro')return S.pro;if(!BAN[c])BAN[c]=fetch(`banco/${c}.json?v=${V}`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete BAN[c];return null});return BAN[c]}
+const claveR=q=>(q.t==='abierta'||q.t==='opciones')&&typeof q.a==='string'?q.a.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/^(el|la|los|las|en|de|un|una|al|del|con) /,''):'';
+/* dos ventanas abiertas a la vez: se suman las preguntas vistas en ambas */
+addEventListener('storage',e=>{if(e.key!==CLAVE||!e.newValue)return;try{const x=JSON.parse(e.newValue).vistas||{};for(const k in x)S.vistas[k]=[...new Set([...(S.vistas[k]||[]),...x[k]])]}catch(_){}});
 async function saca(){const g=G(),c=C(),k=c.cats[g.cat];if(c.tipos.includes('mapa')&&!MAPA.listo())await Promise.race([MAPA.carga(),espera(2500)]);let bk=await banco(k);if(!bk||!bk.length){avisa('No se han podido cargar las preguntas. Mirad la conexión.');bk=Object.values(await Promise.all(c.cats.map(banco))).find(x=>x&&x.length);if(!bk){g.phase='mueve';eq().pos=g.antes??0;return}}
- const v=S.vistas[k]=S.vistas[k]||[];let e=L.elige(bk,{...c,tipos:window.MAPA&&MAPA.listo()?c.tipos:c.tipos.filter(x=>x!=='mapa'),medios:sinRed?[]:c.medios},L.pesos(c,eq()),v);if(!e)e={q:bk[L.azar(bk.length)]};if(e.gastado)S.vistas[k]=[];S.vistas[k].push(e.q.id);
+ const v=S.vistas[k]=S.vistas[k]||[];const el=bk=>L.elige(bk,{...c,tipos:window.MAPA&&MAPA.listo()?c.tipos:c.tipos.filter(x=>x!=='mapa'),medios:sinRed?[]:c.medios},L.pesos(c,eq()),v),re=S.rec=S.rec||[];
+ /* tampoco se repite una respuesta reciente, aunque la pregunta sea otra */
+ let e=el(bk.filter(q=>!re.includes(claveR(q))));if(!e||e.gastado)e=el(bk);if(!e)e={q:bk[L.azar(bk.length)]};if(e.gastado)S.vistas[k]=[];S.vistas[k].push(e.q.id);if(claveR(e.q)){re.push(claveR(e.q));if(re.length>150)re.splice(0,re.length-150)}
  const q=g.q=e.q;g.r=null;g.sel=null;g.fuera=null;g.t0=null;g.op=q.t==='opciones'?L.baraja([q.a,...q.o]):q.t==='parejas'?L.baraja(q.o.map(x=>x[1])):q.t==='orden'?revuelve(q.o):null;if(q.img)new Image().src=/^https:/.test(q.img)?q.img:'banco/'+q.img}
 const revuelve=a=>{let r;do r=L.baraja(a);while(r.every((x,i)=>x===a[i]));return r};
 let sinRed=0,fallos=0;async function fallaMedio(){const g=G();if(!g||!['preg'].includes(g.phase))return;if(++fallos>2)sinRed=1;avisa('No ha cargado: va otra pregunta.');await otra()}
