@@ -211,3 +211,7 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 #ov button.big,#ov .ops button,#ov .dos button,#ov [data-a=responde]{transition:opacity .2s}#ov.lento .pies button,#ov.lento .ops button{opacity:.4;pointer-events:none}
 .camb{display:grid;gap:10px}.camb button{min-height:60px;text-align:left;padding:10px 18px}.camb small{display:block;font-weight:500;font-size:15px}
 .camb button{background:#fff;box-shadow:inset 0 0 0 2px #08261e}
+.tarj .top .otc{order:1;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#08261e;padding:6px 14px 6px 10px;white-space:nowrap;font:800 16px/1 Figtree,system-ui,sans-serif}.otc svg{width:20px;height:20px;flex:none}.tarj .top .niv{order:2}
+@media(max-width:760px) and (orientation:portrait){.tarj .top:has(.otc){flex-wrap:wrap;row-gap:6px}.tarj .top .otc{order:3;flex:1 0 100%;justify-content:center;min-height:40px}}
+@media(max-height:540px){.tarj .top .otc{font-size:14px;min-height:34px;padding:4px 12px 4px 8px}}
+@media(max-width:760px) and (orientation:portrait){.tarj .top:has(.otc)>span{flex:1 1 0;min-width:0}}
