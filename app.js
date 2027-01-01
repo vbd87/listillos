@@ -165,7 +165,8 @@ const playV=()=>`<div class="play"><header><span class="bw">${NOMBRE}</span>${C(
 const puntosNiv=d=>`<div class="niv" role="img" aria-label="Dificultad ${d} de ${exper()?4:3}">${(exper()||d>3?[1,2,3,4]:[1,2,3]).map(i=>`<i class="${i<=d?'s':''}"></i>`).join('')}</div>`;
 const num=(q,v)=>q.t==='anio'?String(v):v.toLocaleString('es',{maximumFractionDigits:3});
 const unid=q=>q.u?` <small>${esc(q.u)}</small>`:'';
-const medio=(q,g)=>{const u=x=>/^https:/.test(x)?x:'banco/'+x;return(q.img?`<button class="foto" data-a="ancho" aria-label="Ver la foto en grande"><img class="${/\.svg/i.test(q.img)?'sil':''}" src="${esc(u(q.img))}" alt="" referrerpolicy="no-referrer" data-med></button>`:'')+(q.video?`<div class="foto"><video src="${esc(u(q.video))}#t=${q.ini||0}${q.dur?','+((q.ini||0)+q.dur):''}" playsinline controls preload="metadata" data-med></video></div>`:'')+(q.audio?`<button class="son" data-a="suena"><i>${IC.play}</i><span>Escuchar</span><u></u></button>`:'')};
+const LUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.800 10.500h5.400M10.500 7.800v5.400"/></svg>';
+const medio=(q,g)=>{const u=x=>/^https:/.test(x)?x:'banco/'+x;return(q.img?`<button class="foto" data-a="ancho" aria-label="Ver la foto en grande"><img class="${/\.svg/i.test(q.img)?'sil':''}" src="${esc(u(q.img))}" alt="" referrerpolicy="no-referrer" data-med><i class="lup">${LUP}</i></button>`:'')+(q.video?`<div class="foto"><video src="${esc(u(q.video))}#t=${q.ini||0}${q.dur?','+((q.ini||0)+q.dur):''}" playsinline controls preload="metadata" data-med></video></div>`:'')+(q.audio?`<button class="son" data-a="suena"><i>${IC.play}</i><span>Escuchar</span><u></u></button>`:'')};
 function cuerpoV(g){const q=g.q,h=g.phase==='hecho'||g.phase==='juez',r=g.r,nv=L.nivel(C(),eq()),dis=h?'disabled':'';
  if(q.t==='opciones')return`<div class="ops">${g.op.map((o,i)=>`<button data-a="op:${i}" ${dis} aria-pressed="${r===o}" class="${h?(o===q.a?'bien':r===o?'mal':''):(g.fuera||[]).includes(o)?'fue':''}">${esc(o)}</button>`).join('')}</div>`;
  if(q.t==='vf')return`<div class="ops vf">${[[true,'Verdadero'],[false,'Falso']].map(([v,t])=>`<button data-a="vf:${+v}" ${dis} aria-pressed="${r===v}" class="${h?(v===q.a?'bien':r===v?'mal':''):''}">${t}</button>`).join('')}</div>`;
@@ -211,7 +212,21 @@ function pinta(){document.documentElement.classList.toggle('calma',S.calma);cons
  else if(p==='fin'){app.innerHTML=finV();if(pant!=='fin')scrollTo(0,0)}
  else{if(pant!=='play'||!$('#tab')){app.innerHTML=playV();ZD.clear();zoom(1,-500,-500)}$('#lado').innerHTML=ladoV();ladoD();fichas();marcas();ov()}
  pant=p}
-function ov(){const o=$('#ov');if(!o)return;const y=$('.cue',o)?.scrollTop;o.innerHTML=ovV();if(y&&$('.cue',o)&&G().phase==='preg')$('.cue',o).scrollTop=y;$$('[data-med]',o).forEach(m=>m.addEventListener('error',fallaMedio,{once:true}));ajusta();if($('.map',o))MAPA.monta($('.map',o));pintaTpo()}
+/* la imagen a pantalla completa: dos dedos o rueda amplían, uno mueve, un toque o la ✕ cierran. Sin autor ni título, que darían la respuesta */
+function amplia(){const m=$('.foto img');if(!m||$('.ancho'))return;const d=document.createElement('div');d.className='ancho';d.setAttribute('role','dialog');d.setAttribute('aria-label','Imagen ampliada');
+ d.innerHTML=`<img class="${m.className}" src="${esc(m.src)}" alt="" draggable="false" referrerpolicy="no-referrer"><button class="x" aria-label="Cerrar la imagen">${IC.x}</button>`;
+ const im=$('img',d),D=new Map;let k=1,x=0,y=0,a=null,mov=0;
+ const pon=()=>{const X=Math.max(0,(im.offsetWidth*k-innerWidth)/2),Y=Math.max(0,(im.offsetHeight*k-innerHeight)/2);x=Math.max(-X,Math.min(X,x));y=Math.max(-Y,Math.min(Y,y));im.style.transform=`translate(${x}px,${y}px) scale(${k})`};
+ const cen=()=>{const v=[...D.values()],n=v.length;return{x:v.reduce((s,p)=>s+p[0],0)/n-innerWidth/2,y:v.reduce((s,p)=>s+p[1],0)/n-innerHeight/2,d:n>1?Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1:0}};
+ const ancla=()=>{a=D.size?{...cen(),k,x0:x,y0:y}:null};
+ const va=(nk,c,o)=>{k=Math.max(1,Math.min(6,nk));x=c.x-(o.x-o.x0)*k/o.k;y=c.y-(o.y-o.y0)*k/o.k;pon()};
+ d.addEventListener('pointerdown',e=>{if(e.target.closest('.x'))return;try{d.setPointerCapture(e.pointerId)}catch(_){}if(!D.size)mov=0;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size>1)mov=99;ancla()});
+ d.addEventListener('pointermove',e=>{const p=D.get(e.pointerId);if(!p)return;mov+=Math.hypot(e.clientX-p[0],e.clientY-p[1]);D.set(e.pointerId,[e.clientX,e.clientY]);const c=cen();va(a.d?a.k*c.d/a.d:a.k,c,a)});
+ for(const n of['pointerup','pointercancel'])d.addEventListener(n,e=>{if(D.delete(e.pointerId))ancla()});
+ d.addEventListener('wheel',e=>{e.preventDefault();const c={x:e.clientX-innerWidth/2,y:e.clientY-innerHeight/2};va(k*Math.exp(-e.deltaY*.003),c,{...c,k,x0:x,y0:y})},{passive:false});
+ const quita=()=>{d.remove();$('.foto')?.focus?.()};d.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.x')||mov<9)quita()});d.addEventListener('keydown',e=>{if(e.key==='Escape')quita()});
+ document.body.append(d);$('.x',d).focus();if(!S.calma)im.animate([{opacity:0,scale:.8},{opacity:1,scale:1}],{duration:200,easing:'ease-out'})}
+function ov(){const o=$('#ov');if(!o)return;$('.ancho')?.remove();const y=$('.cue',o)?.scrollTop;o.innerHTML=ovV();if(y&&$('.cue',o)&&G().phase==='preg')$('.cue',o).scrollTop=y;$$('[data-med]',o).forEach(m=>m.addEventListener('error',fallaMedio,{once:true}));ajusta();if($('.map',o))MAPA.monta($('.map',o));pintaTpo()}
 function ajusta(){const t=$('#ov .tarj'),e=t&&$('.cue',t);if(!e)return;t.classList.remove('ap1','ap2','ap3');t.classList.add('mide');for(const k of['ap1','ap2','ap3']){if(e.scrollHeight<=e.clientHeight+2)break;t.classList.add(k)}t.classList.remove('mide')}
 addEventListener('resize',()=>ajusta());
 function avisa(t){$('.aviso')?.remove();document.body.insertAdjacentHTML('beforeend',`<div class="aviso" role="status">${esc(t)}</div>`);const a=$('.aviso');setTimeout(()=>a.remove(),3200)}
@@ -366,7 +381,7 @@ const AC={
  sigue:()=>{const g=G();if(g.phase!=='hecho')return;para();if(g.res.queso)premia();else adelante()},sigue2:()=>{if(G().phase==='premio')adelante()},
  salta:()=>{dlg.close();para();const g=G();if(anim||g.phase==='sorteo')return;g.q=null;L.pasa(g,C());acaba()},
  comova,conf,menu,guardar,copia:async()=>{const i=$('#enl');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}avisa('Enlace copiado.')},suena,
- ancho:()=>{const m=$('.foto img');if(!m)return;const d=document.createElement('button');d.className='ancho';d.setAttribute('aria-label','Cerrar la foto');d.innerHTML=`<img class="${m.className}" src="${esc(m.src)}" alt="" referrerpolicy="no-referrer">`;d.onclick=()=>d.remove();document.body.append(d);d.focus()},
+ ancho:amplia,
  revancha:()=>{S.g=L.nueva(G().teams,G().cfg);const c=G().cfg;S.g.cfg=S.g.cfg||JSON.parse(JSON.stringify(c||S.cfg));pant='';S.view='play';guarda();pinta()}};
 AC.revancha=()=>{const v=G(),c=v.cfg;const g=L.nueva(v.teams,c);g.cfg=c;g.phase=v.teams.length>1?'sorteo':'tira';carga(g)};
 function regla(k,v){S.cfg[k]=v;S.cfg.modo=S.cfg.reloj?'tiempo':'propia';for(const m in L.MODOS)if(Object.entries(L.MODOS[m]).every(([a,z])=>S.cfg[a]===z))S.cfg.modo=m;rep()}
