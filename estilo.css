@@ -186,3 +186,5 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 @media(max-height:540px) and (orientation:landscape){.porel{top:2px;left:auto;right:-60px;translate:none}.porel svg{width:44px}.porel b{font-size:20px}}
 .atiro{width:max-content}.porel{background:var(--ink);color:var(--yel);border-color:var(--yel)}
 @media(max-width:760px){.atiro{padding:8px 16px 12px}}
+.dorso.auto .aba{visibility:hidden}.map[data-fin]{cursor:grab}.map .zo svg{position:static;width:24px;height:24px;display:block;margin:auto}.map.cerca .zo .mas{display:none}.map[data-fin].cerca .zo button{background:var(--yel);color:var(--ink)}.map[data-fin] .zo button{display:grid;place-content:center}.map .zo svg{background:none!important;border-radius:0!important}
+.map[data-fin]+.nota b{font-size:1.2em;font-weight:800}
