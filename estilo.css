@@ -156,3 +156,5 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 @media(min-width:761px) and (min-height:541px){.dado{--l:clamp(84px,11vw,128px)}.tapete{gap:44px}}
 @media(max-width:760px){.hoja .cats,#dlg .cats{gap:8px}.hoja .cat,#dlg .cat{grid-template-columns:28px minmax(0,1fr);gap:7px;padding:9px 7px;font-size:14px}.hoja .cat .ic,#dlg .cat .ic{width:28px;height:28px}}
 @media(max-width:760px) and (orientation:portrait){.tapete{gap:20px}.dado{--l:58px}}
+.cred a{color:inherit}
+.ap3 .cue{gap:4px;padding-top:3px;padding-bottom:3px}.ap3 .cred{font-size:11px;line-height:1.2}
