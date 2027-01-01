@@ -24,26 +24,30 @@ const azar=n=>{const a=new Uint32Array(1);(w.crypto||globalThis.crypto).getRando
 const baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const pesa=(ks,ps)=>{let s=0;ps.forEach(p=>s+=p);if(s<=0)return ks[0];let x=azar(1e6)/1e6*s;for(let i=0;i<ks.length;i++){x-=ps[i];if(x<0)return ks[i]}return ks[ks.length-1]};
 
-const NIVEL={1:[.8,.2,0],2:[.3,.55,.15],3:[0,.35,.65],0:[1,1,1]};
+/* % de preguntas de cada dificultad (1 a 4). Vale para todos; cfg.porEq activa un nivel por equipo */
+const NIVEL={1:[60,35,5,0],2:[30,50,20,0],3:[15,45,40,0],4:[0,25,75,0]},NIVEL4=[0,10,40,50];
+const pesos=(c,t)=>c.porEq&&t?(t.lv===4?NIVEL4:NIVEL[t.lv])||NIVEL[3]:c.mix||NIVEL[3];
+/* nivel de 1 a 4 para el margen de fechas y mapas */
+const nivel=(c,t)=>{if(c.porEq&&t)return t.lv||3;const m=pesos(c),s=m.reduce((a,b)=>a+b,0)||1,x=m.reduce((a,b,i)=>a+b*(i+1),0)/s;return x<1.65?1:x<2.1?2:x<2.7?3:4};
 const MEZCLA={voz:.85,mezcla:.62,tocar:.2};
 const TIPOS=['opciones','vf','fecha','orden','mapa','parejas'];
 const clase=q=>q.t==='anio'||q.t==='numero'?'fecha':q.t;
 const vale=(q,c)=>(q.t==='abierta'||c.tipos.includes(clase(q)))&&(!q.img||c.medios.includes('img'))&&(!q.audio||c.medios.includes('audio'))&&(!q.video||c.medios.includes('video'));
 /* elige pregunta: primero si es de viva voz o de tocar, luego el tipo y la dificultad */
-function elige(banco,cfg,nivel,vistas){
+function elige(banco,cfg,ps,vistas){
   const todo=banco.filter(q=>vale(q,cfg));if(!todo.length)return null;
   const v=new Set(vistas);let b=todo.filter(q=>!v.has(q.id)),gastado=false;
   if(!b.length){b=todo;gastado=true}
-  const ps=NIVEL[nivel]||NIVEL[0],apto=b.filter(q=>ps[q.d-1]>0);if(apto.length)b=apto;
-  const d=pesa([1,2,3],[1,2,3].map(x=>b.some(q=>q.d===x)?ps[x-1]||.01:0));b=b.filter(q=>q.d===d);
+  const apto=b.filter(q=>ps[q.d-1]>0);if(apto.length)b=apto;
+  const d=pesa([1,2,3,4],[1,2,3,4].map(x=>b.some(q=>q.d===x)?ps[x-1]||.01:0));b=b.filter(q=>q.d===d);
   const ab=b.filter(q=>q.t==='abierta'),to=b.filter(q=>q.t!=='abierta');
   if(ab.length&&to.length)b=azar(1e6)/1e6<MEZCLA[cfg.mezcla]?ab:to;
   const me=b.filter(q=>q.img||q.audio||q.video);if(me.length&&me.length<b.length&&azar(100)<22)b=me;
   if(b[0].t!=='abierta'){const ts=[...new Set(b.map(clase))],t=ts[azar(ts.length)];b=b.filter(q=>clase(q)===t)}
   return{q:b[azar(b.length)],gastado}}
 
-const KM={mundo:[1000,1500,1000,600],europa:[250,350,250,140],espana:[90,130,90,50]};
-const PCT=[.08,.12,.08,.045];
+const KM={mundo:[1000,1500,1000,600,450],europa:[250,350,250,140,100],espana:[90,130,90,50,35]};
+const PCT=[.08,.12,.08,.045,.03];
 const margen=(q,nv)=>{if(q.t==='mapa')return(KM[q.zona||'mundo']||KM.mundo)[nv||0];const s=q.paso||1,m=(q.max-q.min)*PCT[nv||0];return Math.max(s,Math.round(m/s)*s)};
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 /* corrige las de tocar. r es lo que han puesto */
@@ -56,7 +60,7 @@ function corrige(q,r,nv){switch(q.t){
   return false}
 
 const OFI=['geo','ent','his','art','cie','dep'];
-const BASE={cats:[...OFI],meta:6,sede:true,justo:true,reloj:0,modo:'clasica',mezcla:'mezcla',tipos:[...TIPOS],medios:['img','audio','video'],seg:0,racha:0,com:0};
+const BASE={cats:[...OFI],meta:6,sede:true,justo:true,reloj:0,modo:'clasica',mezcla:'mezcla',tipos:[...TIPOS],medios:['img','audio','video'],mix:[...NIVEL[3]],porEq:false,seg:0,racha:0,com:0};
 const MODOS={clasica:{meta:6,sede:true,justo:true,reloj:0,racha:0},corta:{meta:4,sede:true,justo:true,reloj:0,racha:0},expres:{meta:4,sede:false,justo:false,reloj:0,racha:3},tiempo:{meta:6,sede:false,justo:false,reloj:30,racha:3}};
 const nuevoEquipo=t=>({n:t.n,e:t.e,k:t.k,lv:t.lv,pos:0,w:[0,0,0,0,0,0],ok:[0,0,0,0,0,0],ko:[0,0,0,0,0,0],r:0,mr:0,cam:0,mit:0,tu:0});
 const nueva=(teams,cfg)=>({teams:teams.map(t=>{const x=nuevoEquipo(t);x.cam=x.mit=cfg.com;return x}),turn:0,ini:0,phase:'tira',die:0,rt:0,el:0,log:[],q:null});
@@ -82,5 +86,5 @@ function pasa(g,cfg){g.teams[g.turn].tu++;g.rt=0;g.otra=0;g.die=0;g.turn=(g.turn
   if(cfg.reloj&&g.el>=cfg.reloj*6e4&&g.turn===g.ini){g.win=gana(g);g.phase='fin';g.hora=1}}
 const puntos=t=>quesos(t)*1000+t.ok.reduce((a,b)=>a+b,0);
 const gana=g=>{const m=Math.max(...g.teams.map(puntos));return g.teams.map((t,i)=>puntos(t)===m?i:-1).filter(i=>i>=0)};
-w.L={HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,avanza,pasa,puntos,gana,vale,clase};
+w.L={NIVEL,NIVEL4,pesos,nivel,HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,avanza,pasa,puntos,gana,vale,clase};
 })(typeof window==='undefined'?globalThis:window);
