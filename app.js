@@ -394,7 +394,9 @@ function icono(){if(inst){inst.prompt();inst=null;return}const io='standalone'in
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
 
 /* ---------- acciones ---------- */
-function empieza(){const ns=S.teams.map((t,i)=>{t.n=t.n.trim()||'Equipo '+(i+1);return t.n});S.h=[];S.g=L.nueva(S.teams,S.cfg);S.g.cfg=JSON.parse(JSON.stringify(S.cfg));S.g.phase=ns.length>1?'sorteo':'tira';S.view='play';pant='';guarda();S.cfg.cats.forEach(banco);MAPA.carga();pinta()}
+/* suma una partida al recuento por ciudad y día; no manda nada de la partida ni de quien juega */
+const cuentaP=()=>{if(location.hostname==='vbd87.github.io')fetch('https://gramola-contador.vbd87.workers.dev/listillos/partida',{method:'POST',keepalive:true,credentials:'omit'}).catch(()=>{})};
+function empieza(){cuentaP();const ns=S.teams.map((t,i)=>{t.n=t.n.trim()||'Equipo '+(i+1);return t.n});S.h=[];S.g=L.nueva(S.teams,S.cfg);S.g.cfg=JSON.parse(JSON.stringify(S.cfg));S.g.phase=ns.length>1?'sorteo':'tira';S.view='play';pant='';guarda();S.cfg.cats.forEach(banco);MAPA.carga();pinta()}
 const alterna=(a,k)=>a.includes(k)?a.filter(x=>x!==k):[...a,k];
 const nivRep=()=>{rep();if(S.view==='play'){$('#lado').innerHTML=ladoV();ladoD()}};
 const mueveMix=(r,x)=>{const c=cfgA(),b=$('.mixb'),n=+b.dataset.mix,l=[0];for(let i=0;i<n;i++)l.push(l[i]+c.mix[i]);l[r+1]=Math.max(l[r],Math.min(l[r+2],Math.round(x/5)*5));const m=[0,0,0,0];for(let i=0;i<n;i++)m[i]=l[i+1]-l[i];if(m.join()===c.mix.join())return;c.mix=m;const o=b.parentNode;const t=document.createElement('div');t.innerHTML=mixV(m);$$('.mixb>*',o).forEach((e,k)=>e.style.cssText=$$('.mixb>*',t)[k].style.cssText);$$('strong',o).forEach((e,k)=>e.textContent=m[k]+' %');$$('.mixb b',o).forEach((e,k)=>e.setAttribute('aria-valuenow',l[k+1]));$$('[data-a^="nivel:"]').forEach(e=>e.setAttribute('aria-pressed',pre(+e.dataset.a.split(':')[1]).join()===m.join()))};
@@ -437,7 +439,7 @@ const AC={
  comova,conf,menu,guardar,copia:async()=>{const i=$('#enl');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}avisa('Enlace copiado.')},suena,
  ancho:amplia,
  revancha:()=>{S.h=[];S.g=L.nueva(G().teams,G().cfg);const c=G().cfg;S.g.cfg=S.g.cfg||JSON.parse(JSON.stringify(c||S.cfg));pant='';S.view='play';guarda();pinta()}};
-AC.revancha=()=>{const v=G(),c=v.cfg;const g=L.nueva(v.teams,c);g.cfg=c;g.phase=v.teams.length>1?'sorteo':'tira';carga(g)};
+AC.revancha=()=>{cuentaP();const v=G(),c=v.cfg;const g=L.nueva(v.teams,c);g.cfg=c;g.phase=v.teams.length>1?'sorteo':'tira';carga(g)};
 function regla(k,v){S.cfg[k]=v;S.cfg.modo=S.cfg.reloj?'tiempo':'propia';for(const m in L.MODOS)if(Object.entries(L.MODOS[m]).every(([a,z])=>S.cfg[a]===z))S.cfg.modo=m;rep()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled){const[a,...x]=el.dataset.a.split(':');if(Date.now()<hasta&&FRENA.includes(a)&&e.isTrusted)return;AC[a]?.(el,...x);return}
  if(S.view==='play'&&G()?.phase==='mueve'&&!anim&&e.target.closest('#tab')&&zmov<9){const et=e.target.closest('.eti');if(et)return mueve(et.dataset.id);const[x,y]=zpt(e.clientX,e.clientY);let m=null,d=95/Math.sqrt(Z.k);for(const id in DES){const p=XY(+id),z=Math.hypot(p[0]-x,p[1]-y)-(id==='0'?60:L.casillas[id].t==='sede'?25:0);if(z<d){d=z;m=id}}if(m!=null)mueve(m)}});
