@@ -75,12 +75,16 @@ function cae(g,cfg,id){const t=g.teams[g.turn],c=casillas[id];t.pos=id;
   g.cat=c.c;g.sede=c.t==='sede';g.fin=false;g.phase='carta'}
 /* ¿esta pregunta da quesito? */
 const daQueso=(g,cfg)=>{const t=g.teams[g.turn];return!g.fin&&!t.w[g.cat]&&!listo(t,cfg)&&(g.sede||!cfg.sede)};
-function juzga(g,cfg,ok){const t=g.teams[g.turn];g.res={ok,queso:ok&&daQueso(g,cfg),fin:g.fin};
+function juzga(g,cfg,ok){const t=g.teams[g.turn],pot=daQueso(g,cfg);g.res={ok,queso:ok&&pot,fin:g.fin};
   (ok?t.ok:t.ko)[g.cat]++;if(ok){t.r++;g.rt++;t.mr=Math.max(t.mr,t.r);if(g.res.queso)t.w[g.cat]=1}else t.r=0;
-  g.log.push([g.turn,g.cat,g.q&&g.q.id,ok?1:0]);g.phase='hecho';
+  g.log.push([g.turn,g.cat,g.q&&g.q.id,ok?1:0,pot?ok?2:1:0,g.fin?1:0]);g.phase='hecho';
   if(ok&&g.fin){g.win=[g.turn];g.res.gana=1}
   g.res.tope=ok&&!g.res.gana&&cfg.racha>0&&g.rt>=cfg.racha;
   g.res.sigue=ok&&!g.res.gana&&!g.res.tope}
+/* corrige una pregunta ya pasada sin mover nada más. En el registro, la quinta casilla es 1 si había quesito en juego y 2 si lo dio */
+function rectifica(g,i){const e=g.log[i],t=g.teams[e[0]],c=e[1],ok=e[3]=e[3]?0:1;t.ok[c]=Math.max(0,t.ok[c]+(ok?1:-1));t.ko[c]=Math.max(0,t.ko[c]+(ok?-1:1));
+  if(ok&&e[4]===1&&!t.w[c]){t.w[c]=1;e[4]=2}
+  else if(!ok&&e[4]===2){e[4]=1;const o=g.log.find(x=>x!==e&&x[0]===e[0]&&x[1]===c&&x[3]&&x[4]===1);if(o)o[4]=2;else t.w[c]=0}}
 function avanza(g,cfg){const r=g.res;g.q=null;g.res=null;g.otra=0;g.die=0;
   if(r.gana){g.phase='fin';return}
   if(r.sigue){g.phase='tira';return}
@@ -89,5 +93,5 @@ function pasa(g,cfg){g.teams[g.turn].tu++;g.rt=0;g.otra=0;g.die=0;g.turn=(g.turn
   if(cfg.reloj&&g.el>=cfg.reloj*6e4&&g.turn===g.ini){g.win=gana(g);g.phase='fin';g.hora=1}}
 const puntos=t=>quesos(t)*1000+t.ok.reduce((a,b)=>a+b,0);
 const gana=g=>{const m=Math.max(...g.teams.map(puntos));return g.teams.map((t,i)=>puntos(t)===m?i:-1).filter(i=>i>=0)};
-w.L={SITIO,NIVEL,NIVEL4,pesos,nivel,HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,avanza,pasa,puntos,gana,vale,clase};
+w.L={SITIO,NIVEL,NIVEL4,pesos,nivel,HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,rectifica,avanza,pasa,puntos,gana,vale,clase};
 })(typeof window==='undefined'?globalThis:window);
