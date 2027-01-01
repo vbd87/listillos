@@ -7,7 +7,7 @@ const pl=(n,a,b)=>`${n} ${n===1?a:b}`,espera=ms=>new Promise(r=>setTimeout(r,ms)
 const COL=[['Rojo','#d3392a','#fff6e6'],['Azul','#2f62d0','#fff6e6'],['Amarillo','#ffc93c','#0d2529'],['Verde','#23803f','#fff6e6'],['Morado','#7a45c9','#fff6e6'],['Naranja','#f58a1f','#0d2529'],['Rosa','#ff9cc2','#0d2529'],['Celeste','#7fd0f5','#0d2529'],['Turquesa','#2cc4ae','#0d2529'],['Lima','#b7d84b','#0d2529'],['Fucsia','#b8246f','#fff6e6'],['Negro','#1c1c22','#fff6e6']];
 const QC=['#2c6be0','#e8458f','#f2b415','#8245c9','#2b9a4b','#f0751a'],QI=['#fff','#fff','#08261e','#fff','#fff','#08261e'];
 const ICO=Object.fromEntries(ICONS.map(x=>[x[0],x]));
-const CATI={geo:'globe-showing-europe-africa',ent:'popcorn',his:'hourglass-done',art:'artist-palette',cie:'microscope',dep:'soccer-ball',cin:'clapper-board',mus:'guitar',gas:'cooking',esp:'charging-bull',nin:'teddy-bear',ret:'boombox',len:'megaphone',tec:'laptop',pro:'house'};
+const CATI={geo:'globe-showing-europe-africa',ent:'popcorn',his:'hourglass-done',art:'artist-palette',cie:'microscope',dep:'soccer-ball',cin:'clapper-board',mus:'guitar',gas:'cooking',esp:'charging-bull',nin:'teddy-bear',ret:'boombox',len:'megaphone',tec:'laptop',vid:'gamepad',ser:'television',fam:'star-struck',ani:'lion',pro:'house'};
 let CATS=[{id:'geo',nombre:'Geografía'},{id:'ent',nombre:'Entretenimiento'},{id:'his',nombre:'Historia'},{id:'art',nombre:'Arte y Literatura'},{id:'cie',nombre:'Ciencias y Naturaleza'},{id:'dep',nombre:'Deportes y Pasatiempos'}];
 const cat=id=>id==='pro'?{id,nombre:'Vuestras preguntas',n:S.pro.length}:CATS.find(c=>c.id===id)||{id,nombre:id};
 const ic=(e,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${e}"/></svg>`;
@@ -110,7 +110,7 @@ function fichas(){const g=G(),por={},on=g.phase==='mueve'&&!anim;g.teams.forEach
   return`<g class="ficha ${v?'va':''} ${on&&!v?'lejos':''}" id="f${i}" transform="translate(${px} ${py}) scale(${!t.pos&&n>1?e*.8:e})">${v?'<circle class="halo" r="60" fill="none" stroke="#ffc93c" stroke-width="9"/>':''}<circle r="53" cy="5" fill="#04140f" opacity=".55"/>${platoG(t)}</g>${nom?rotu(Math.max(-330,Math.min(330,px)),py+(ab?86:-86),t.n,COL[t.k][1],COL[t.k][2],peque()?37:28,'nomf'):''}`}).join('')}
 let DES={};
 /* nombres cortos para que quepan en el tablero */
-const NC={art:'Arte',cie:'Ciencias',dep:'Deportes',nin:'Niños',ret:'80 y 90',len:'Lengua',tec:'Tecnología',cin:'Cine y series',pro:'Las vuestras'};
+const NC={art:'Arte',cie:'Ciencias',dep:'Deportes',nin:'Niños',ret:'80 y 90',len:'Lengua',fam:'Famosos',pro:'Las vuestras'};
 const rotCas=id=>{const c=L.casillas[id];if(c.t==='centro')return'Centro';if(c.t==='otra')return'Volver a tirar';const k=C().cats[c.c],q=(c.t==='sede'||!C().sede)&&!eq().w[c.c]&&L.quesos(eq())<C().meta;return(NC[k]||cat(k).nombre)+(q?' · quesito':'')};
 function marcas(){const g=G(),T=$('#tab'),on=g.phase==='mueve'&&!anim;DES=on?L.destinos(eq().pos,g.die,C().justo,L.listo(eq(),C())):{};
  T.classList.toggle('elige',on);$$('#tab>svg>.cs').forEach(e=>{const s=e.dataset.id in DES;e.classList.toggle('si',s);if(s){e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label',nomCas(+e.dataset.id))}else for(const a of['tabindex','role','aria-label'])e.removeAttribute(a)});
