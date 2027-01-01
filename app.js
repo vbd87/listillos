@@ -356,8 +356,8 @@ function flip(i){const g=G(),e=g.log[i],h=(S.h||[]).at(-1);if(anim||!e)return;
  if(e[5]){avisa('La pregunta final solo se cambia deshaciendo.');return}
  const t=g.teams[e[0]],w=t.w[e[1]],e0=[...e];L.rectifica(g,i);if(g.phase==='fin'&&g.hora){palma(g,-1);g.win=L.gana(g);palma(g,1)}S.h=(S.h||[]).map(x=>{const y=JSON.parse(x.s);if(y.log.length<=i)return x;L.rectifica(y,i);if(y.copia){const k=JSON.parse(y.copia);if(k.n>i){const z={teams:k.teams,log:y.log.map(a=>[...a])};z.log[i]=[...e0];L.rectifica(z,i);k.teams=z.teams;y.copia=JSON.stringify(k)}}return{...x,s:JSON.stringify(y)}});
  guarda();pant='';pinta();corregir();avisa(w!==t.w[e[1]]?`${t.n} ${t.w[e[1]]?'gana':'pierde'} el quesito de ${cat(C().cats[e[1]]).nombre}`:`Corregido: ${e[3]?'acierto':'fallo'} de ${t.n}`)}
-function adelante(){const g=G();foto('q');g.des=0;if(g.res.gana)g.win=[g.turn];L.avanza(g,C());g.antes=null;acaba()}
-function acaba(){const g=G();if(g.phase==='fin'&&!g.pal){g.pal=1;palma(g,1)}guarda();pinta();alDia();BUHO.turno();if(g.phase==='fin'){SON.fin();confeti(QC,70);setTimeout(()=>S.view==='play'&&G()?.phase==='fin'&&confeti(QC,50),1500)}}
+function adelante(){const g=G();foto('q');g.des=0;if(g.res.gana)g.win=[g.turn];/* fallo con un quesito en juego: el búho se lo lleva de la casilla */const z=!g.res.ok&&!g.fin&&esQ(eq().pos)?{i:g.cat,pos:eq().pos}:null;L.avanza(g,C());g.antes=null;acaba(z)}
+function acaba(z){const g=G();if(g.phase==='fin'&&!g.pal){g.pal=1;palma(g,1)}guarda();pinta();alDia();BUHO.turno(z);if(g.phase==='fin'){SON.fin();confeti(QC,70);setTimeout(()=>S.view==='play'&&G()?.phase==='fin'&&confeti(QC,50),1500)}}
 
 /* audio de la pregunta */
 let au=null,auT=0;const para=()=>{clearInterval(auT);if(au){au.pause();au=null}const s=$('.son');if(s){$('i',s).innerHTML=IC.play;$('span',s).textContent='Volver a escuchar';$('u',s).style.width=0}};
