@@ -198,3 +198,7 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 .des{min-height:max-content!important}.ult li{min-height:max-content}
 .di:has(.ult){grid-auto-rows:max-content}
 .yal{display:grid;gap:4px;background:#fdf6e3;color:#08261e;border-radius:18px;padding:12px 18px;max-width:30em}.yal b{font:400 1.25em/1.15 "Bowlby One"}.fina circle{transform-origin:0 0;animation:fina 1s ease-in-out infinite alternate}@keyframes fina{from{transform:scale(.92);opacity:.5}to{transform:scale(1.1);opacity:1}}.calma .fina circle{animation:none}
+/* el botón va dentro de la caja y siempre se guarda su hueco: ni la caja ni el dado cambian al tirar */
+.tiro{grid-template-rows:auto minmax(0,1fr)}.tiro h3{min-height:2.5em;display:grid;place-content:center}.tapete{padding-bottom:74px;gap:0}.tapete .big{position:absolute;left:50%;translate:-50% 0;bottom:14px;width:min(74%,280px);min-height:52px;height:52px;padding:4px 12px;font-size:19px;z-index:1}
+@media(max-width:760px) and (orientation:portrait){.tiro{grid-template:minmax(0,1fr)/minmax(0,1.6fr) minmax(0,1fr)}.tiro h3{font-size:17px}.tapete{grid-row:1;min-height:0;padding:0 112px 0 0}.tapete .big{left:auto;right:10px;translate:0 -50%;top:50%;bottom:auto;width:104px;min-height:52px;height:52px;font-size:19px}.tapete .big span{display:none}.tapete .dado{--l:62px}}
+@media(max-height:540px) and (orientation:landscape){.tiro{grid-template:minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr)}.tapete{grid-row:1;padding-bottom:58px}.tapete .big{width:calc(100% - 20px);min-height:44px;height:44px;bottom:10px;font-size:17px}}
