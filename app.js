@@ -331,7 +331,7 @@ document.addEventListener('fullscreenchange',()=>{if(S.view==='intro')pinta()});
 addEventListener('keydown',e=>{const v=document.activeElement;if(v?.matches?.('[data-via]')&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();AC.pas(0,e.key==='ArrowRight'?1:-1);$('[data-via]')?.focus()}});
 
 /* arranque */
-(async()=>{try{const r=await fetch('banco/indice.json?v='+V);if(r.ok)CATS=await r.json()}catch(e){}S.cfg.cats=S.cfg.cats.map(k=>CATS.some(c=>c.id===k)||k==='pro'&&S.pro.length?k:L.OFI.find(x=>!S.cfg.cats.includes(x))||'geo');
+(async()=>{try{const r=await fetch('banco/indice.json?v='+V);if(r.ok)CATS=await r.json()}catch(e){}for(const f of[S.cfg,S.g?.cfg])if(f?.cats&&CATS.length)f.cats=f.cats.map(k=>CATS.some(c=>c.id===k)||k==='pro'&&S.pro.length?k:L.OFI.find(x=>!f.cats.includes(x))||'geo');
  const g=deEnlace(location.hash);if(g){history.replaceState(null,'',location.pathname+location.search);if(G()&&G().phase!=='fin'&&G().log.length){pinta();mem.g=g;abre('Partida del enlace',`<p>En este dispositivo hay otra a medias. Si cargáis la del enlace, se pierde.</p>${b('carga2','Cargar la del enlace','big')}${b('cierra','Dejar la que hay')}`)}else{carga(g);return}}else pinta()})();
 AC.carga2=()=>{dlg.close();carga(mem.g)};
 /* versión nueva: se comprueba solo en la portada */
