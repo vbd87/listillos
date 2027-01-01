@@ -1,14 +1,17 @@
 /* Listillos: reglas del juego, sin nada de pantalla */
 (function(w){'use strict';
 /* tablero: 0 = centro; 1..42 = anillo (una casilla grande cada 7); 43..72 = seis radios de 5, de dentro a fuera */
+/* orden del tablero clásico: geografía, arte, ciencias, entretenimiento, historia y deportes, en redondo.
+   Cada tramo y cada radio es el mismo dibujo girado, así que a la misma distancia del centro salen las seis */
+const ORD=[0,3,4,1,2,5],SITIO=ORD.map((_,c)=>ORD.indexOf(c)),ARO={1:3,3:2,4:5,6:4},RADIO=[3,2,4,5,1];
 const HQ=i=>1+i*7,RAD=(i,j)=>43+i*5+j,N=73;
 const casillas=[],vec=Array.from({length:N},()=>[]);
 casillas[0]={t:'centro'};
 for(let r=0;r<42;r++){const i=Math.floor(r/7),p=r%7,id=1+r;
-  if(!p)casillas[id]={t:'sede',c:i,r};
+  if(!p)casillas[id]={t:'sede',c:ORD[i],r};
   else if(p===2||p===5)casillas[id]={t:'otra',r};
-  else{const o=[2,3,4,5].map(x=>(i+x)%6),k={1:0,3:1,4:2,6:3}[p];casillas[id]={t:'cat',c:o[(k+i)%4],r}}}
-for(let i=0;i<6;i++)for(let j=0;j<5;j++)casillas[RAD(i,j)]={t:'cat',c:(i+1+(j*2+i)%5)%6,rad:i,j};
+  else casillas[id]={t:'cat',c:ORD[(i+ARO[p])%6],r}}
+for(let i=0;i<6;i++)for(let j=0;j<5;j++)casillas[RAD(i,j)]={t:'cat',c:ORD[(i+RADIO[j])%6],rad:i,j};
 const une=(a,b)=>{vec[a].push(b);vec[b].push(a)};
 for(let r=0;r<42;r++)une(1+r,1+(r+1)%42);
 for(let i=0;i<6;i++){une(0,RAD(i,0));for(let j=0;j<4;j++)une(RAD(i,j),RAD(i,j+1));une(RAD(i,4),HQ(i))}
@@ -86,5 +89,5 @@ function pasa(g,cfg){g.teams[g.turn].tu++;g.rt=0;g.otra=0;g.die=0;g.turn=(g.turn
   if(cfg.reloj&&g.el>=cfg.reloj*6e4&&g.turn===g.ini){g.win=gana(g);g.phase='fin';g.hora=1}}
 const puntos=t=>quesos(t)*1000+t.ok.reduce((a,b)=>a+b,0);
 const gana=g=>{const m=Math.max(...g.teams.map(puntos));return g.teams.map((t,i)=>puntos(t)===m?i:-1).filter(i=>i>=0)};
-w.L={NIVEL,NIVEL4,pesos,nivel,HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,avanza,pasa,puntos,gana,vale,clase};
+w.L={SITIO,NIVEL,NIVEL4,pesos,nivel,HQ,RAD,N,casillas,vec,destinos,azar,baraja,elige,corrige,margen,km,OFI,BASE,MODOS,TIPOS,nueva,quesos,listo,cae,daQueso,juzga,avanza,pasa,puntos,gana,vale,clase};
 })(typeof window==='undefined'?globalThis:window);
