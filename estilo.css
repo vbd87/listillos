@@ -177,7 +177,7 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 .premio{background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--c) 60%,#fff) 0,color-mix(in srgb,var(--c) 55%,#07271f) 34%,#07271f 82%);color:var(--paper);box-shadow:0 0 0 80px #07271f}.premio .rad{background:repeating-conic-gradient(color-mix(in srgb,var(--c) 60%,#0000) 0 12deg,#0000 12deg 24deg);animation-duration:14s}
 @media(max-width:760px){.chips:has([data-a^="nivel:"]){flex-wrap:nowrap;gap:6px}.chips:has([data-a^="nivel:"]) .chip{padding:8px 10px;white-space:nowrap}}
 @media(min-width:761px) and (orientation:portrait){.dado{--l:78px}.tapete{gap:22px}}
-@media(max-height:540px) and (orientation:landscape){.premio{grid-template:1fr auto auto 1fr/minmax(0,46%) minmax(0,1fr);gap:10px 24px}.premio .gran{grid-column:1;grid-row:1/5;max-width:none}.premio h2{grid-column:2;grid-row:2}.premio .prp{grid-column:2;grid-row:3}}
+@media(max-height:540px) and (orientation:landscape){.premio{grid-template:1fr auto auto 1fr/minmax(0,46%) minmax(0,1fr);gap:10px 24px}.premio .grw{grid-column:1;grid-row:1/5;max-width:none}.premio h2{grid-column:2;grid-row:2}.premio .prp{grid-column:2;grid-row:3}}
 @media(min-width:761px) and (orientation:portrait){.dado{--l:68px}.tapete{gap:18px}}
 /* quesito a tiro */
 .sol{animation:gira 7s linear infinite}.salt{animation:salt .7s cubic-bezier(.4,0,.6,1) infinite alternate}@keyframes salt{from{transform:translateY(7px) rotate(-7deg)}to{transform:translateY(-13px) rotate(8deg) scale(1.12)}}.eq-q .onda{stroke:#ffc93c;stroke-width:16}
@@ -219,3 +219,5 @@ html.corta{--sb:4px;--sm:calc(env(safe-area-inset-top) + 26px)}
 #bu{pointer-events:none}.premio{touch-action:manipulation}.plf{position:relative;display:grid}.plf .plato{--t:clamp(150px,27dvh,260px)}.bfin{position:absolute;left:96%;bottom:-4%;width:54%;background:none;padding:0;min-height:0;box-shadow:none}.bfin svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 80%}
 @media(max-height:540px){.plf .plato{--t:84px}}
 @media(min-width:760px) and (min-height:541px){.bfin{width:76%;left:98%}}
+/* Safari daba al dibujo su altura natural y se salía de la fila: el hueco manda */
+.premio .grw{position:relative;align-self:stretch;justify-self:center;width:100%;min-height:0}.premio .gran{position:absolute;inset:0;width:100%;height:100%;max-width:none}@media not ((max-height:540px) and (orientation:landscape)){.premio .grw{max-width:560px}}
