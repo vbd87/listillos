@@ -58,10 +58,10 @@ function asoma(k=que(),lado=uno(['izq','abajo'])){calla();const r=$('#tab').getB
  const s=d.firstElementChild,f=iz?'translateX(-110%) rotate(0)':'translateY(110%)',v=iz?'translateX(-22%) rotate(20deg)':'translateY(14%)';
  s.animate([{transform:f},{transform:v,offset:.12},{transform:v+' rotate(-5deg)',offset:.3},{transform:v+' rotate(4deg)',offset:.55},{transform:v,offset:.88},{transform:f}],{duration:3300,easing:'ease-in-out',fill:'both'}).finished.then(()=>{d.remove();if(vis===d)vis=null},()=>{});
  setTimeout(()=>{if(vis===d){const q=d.getBoundingClientRect();dice(frase(k),q.left+q.width*.5,q.top+(iz?4:14),false,2300)}},420)}
-/* vuelos sobre el tablero, sin pisar el panel: el del centro sale a dar una vuelta, cruza con un rizo o pasa de cerca. Al tocar, acelera y se va */
+/* vuelos sobre el tablero, sin pisar el panel y sin quesito, que parece que se lo lleva: el del centro sale a dar una vuelta, cruza con un rizo o pasa de cerca. Al tocar, acelera y se va */
 function vuela(m='ok',tipo=uno(['paseo','rizo','cerca'])){calla();const t=$('#tab'),r=t?t.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};if(!bc()&&tipo==='paseo')tipo='rizo';
  const W=r.width,H=r.height,w=Math.min(240,Math.max(130,W*.34)),ca=vis=document.createElement('div'),d=document.createElement('div'),k=pr(.5)?1:-1,c0=bc();ca.className='visita';ca.style.cssText=`left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;z-index:${t?15:40}`;d.className='vuela';d.style.cssText=`position:absolute;left:${-w/2}px;top:${-w/2}px;width:${w}px;height:${w}px`;
- d.innerHTML=`<svg viewBox="-110 -60 520 460">${buho(m==='ok'?uno(['','','guino','gafas']):m,1)}${tipo==='paseo'?'':trozo(L.azar(6),150,352,1.5)}</svg>`;ca.append(d);document.body.append(ca);SON.buho();SON.cae();
+ d.innerHTML=`<svg viewBox="-110 -60 520 460">${buho(m==='ok'?uno(['','','guino','gafas']):m,1)}</svg>`;ca.append(d);document.body.append(ca);SON.buho();SON.cae();
  let p,ms;const P=(x,y,g=0,s=1)=>({transform:`translate(${x.toFixed()}px,${y.toFixed()}px) rotate(${g.toFixed()}deg) scale(${s.toFixed(2)})`}),X=x=>k>0?x*W:W-x*W,a=w/W*.7;
  if(tipo==='paseo'){const b=c0.getBoundingClientRect(),x=b.left+b.width/2-r.left,y=b.top+b.height/2-r.top,s=Math.max(.35,b.width/w*1.15),ra=Math.min(W,H)*.31;c0.style.opacity=0;ms=4200;
   p=[P(x,y,0,s),...Array.from({length:17},(_,i)=>{const g=(i/16*360-90)/57.3;return P(x+k*Math.cos(g)*ra*Math.min(1,i/3+.35)*(i>14?.7:1),y+Math.sin(g)*ra*(i>14?.7:1),k*14*Math.cos(g+1.57)*-1,Math.min(1,s+i*.15))}),P(x,y,0,s)];ca.fuera=()=>{c0.style.opacity=''}}
