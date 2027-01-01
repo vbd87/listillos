@@ -42,7 +42,7 @@ function elige(banco,cfg,ps,vistas){
   const v=new Set(vistas);let b=todo.filter(q=>!v.has(q.id)),gastado=false;
   if(!b.length){b=todo;gastado=true}
   const apto=b.filter(q=>ps[q.d-1]>0);if(apto.length)b=apto;
-  const d=pesa([1,2,3,4],[1,2,3,4].map(x=>b.some(q=>q.d===x)?ps[x-1]||.01:0));b=b.filter(q=>q.d===d);
+  const d=pesa([1,2,3,4],/* agotado un nivel, se completa con el más cercano */[1,2,3,4].map(x=>b.some(q=>q.d===x)?ps[x-1]||Math.max(...ps.map((y,i)=>y*1e-4**Math.abs(i+1-x))):0));b=b.filter(q=>q.d===d);
   const ab=b.filter(q=>q.t==='abierta'),to=b.filter(q=>q.t!=='abierta');
   if(ab.length&&to.length)b=azar(1e6)/1e6<MEZCLA[cfg.mezcla]?ab:to;
   const me=b.filter(q=>q.img||q.audio||q.video);if(me.length&&me.length<b.length&&azar(100)<22)b=me;
